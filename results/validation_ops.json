@@ -1,0 +1,338 @@
+[
+ {
+  "name": "data_polarity",
+  "what": "loaded images have ink high; four source formats load to the same tensor",
+  "expected": "most frequent pixel 0, mean < 0.5, max abs diff <= 1e-6 for every format",
+  "observed": "most frequent pixel 0.0, mean 0.0390, max abs diff per format {'white_float': 0.0, 'black_float': 0.0, 'white_uint8': 0.0, 'black_28x28': 0.0}",
+  "result": "PASS"
+ },
+ {
+  "name": "split",
+  "what": "80/20 split of the 9,517 training samples",
+  "expected": "7614 / 1903, overlap 0, union = all, same on a second call, 10 classes in both parts",
+  "observed": "7614 / 1903, overlap 0, union = all: True, same on a second call: True, classes (10, 10)",
+  "result": "PASS"
+ },
+ {
+  "name": "data_duplicates",
+  "what": "exact copies of training images in the test file and in the validation part",
+  "expected": "5 test images (0.48%) and 9 validation images (0.47%), as measured when the data was built",
+  "observed": "5 of 1049 test images, 9 of 1903 validation images",
+  "result": "PASS"
+ },
+ {
+  "name": "f1_reference",
+  "what": "macro-F1 of a 3-epoch model on the validation part against scikit-learn",
+  "expected": "equal within 1e-12",
+  "observed": "ours 0.8369009301915135, scikit-learn 0.8369009301915135, diff 0.0e+00",
+  "result": "PASS"
+ },
+ {
+  "name": "f1_constant",
+  "what": "macro-F1 of a predictor that always answers class 1",
+  "expected": "(2p/(1+p))/10 with p = 230/1903, i.e. 0.0215659, within 1e-12",
+  "observed": "p 0.120862, ours 0.0215659, closed form 0.0215659, scikit-learn 0.0215659",
+  "result": "PASS"
+ },
+ {
+  "name": "f1_absent_class",
+  "what": "class 9 is in neither the labels nor the (perfect) predictions",
+  "expected": "0.9 exactly: the absent class contributes 0 to a mean over ten classes; equal to scikit-learn",
+  "observed": "ours 0.9, scikit-learn 0.9",
+  "result": "PASS"
+ },
+ {
+  "name": "f1_not_accuracy",
+  "what": "90 samples of class 0 and 10 of class 1, all predicted 0",
+  "expected": "accuracy 0.9, two-class macro-F1 0.4737",
+  "observed": "accuracy 0.9000, macro-F1 0.4737",
+  "result": "PASS"
+ },
+ {
+  "name": "sgd_step",
+  "what": "two epochs with B >= n against two hand-made steps w - lr * gradient of the mean cross-entropy",
+  "expected": "max abs weight difference <= 1e-6",
+  "observed": "7.45e-09",
+  "result": "PASS"
+ },
+ {
+  "name": "batch_of_one",
+  "what": "batches of one epoch at B = 23 on the 7,614 training samples",
+  "expected": "332 batches: 331 of size 23 and a last one of size 1; every sample exactly once",
+  "observed": "332 batches, sizes {23: 331, 1: 1}, last 1, every sample once: True",
+  "result": "PASS"
+ },
+ {
+  "name": "batch_larger_than_data",
+  "what": "batches of one epoch at B = 64 on 50 samples",
+  "expected": "1 batch of 50",
+  "observed": "1 batch(es) of size [50]",
+  "result": "PASS"
+ },
+ {
+  "name": "activations",
+  "what": "hidden outputs per activation, equal initial weights, and an unknown activation",
+  "expected": "relu in [0, inf) with min exactly 0, sigmoid inside (0, 1), tanh inside (-1, 1); weights bit-equal; ValueError naming 'gelu'",
+  "observed": "ranges {'relu': (0.0, 0.4868), 'sigmoid': (0.3409, 0.6193), 'tanh': (-0.5779, 0.4516)}, weights bit-equal: True, error: unknown activation 'gelu'; expected one of ('relu', 'sigmoid', 'tanh')",
+  "result": "PASS"
+ },
+ {
+  "name": "determinism",
+  "what": "the same configuration trained twice, and once more in a worker process",
+  "expected": "identical histories; bit-identical objective in the worker; a different value for seed 1",
+  "observed": "histories identical: True, main 0.7981533009377073, worker 0.7981533009377073, seed 1 0.8035465318333989",
+  "result": "PASS"
+ },
+ {
+  "name": "store",
+  "what": "repeated configuration, re-read store, changed epoch cap, and a line cut short",
+  "expected": "trainings 1 / 0 / 1; the three values bit-identical; 2 rows readable with the cut line, 3 after the next append",
+  "observed": "trainings 1 / 0 / 1; identical: True; rows 2 then 3",
+  "result": "PASS"
+ },
+ {
+  "name": "cap_flag",
+  "what": "a run stopped by an epoch cap of 2",
+  "expected": "2 epochs, converged False, a finite objective",
+  "observed": "epochs 2, converged False, objective 0.0342",
+  "result": "PASS"
+ },
+ {
+  "name": "diverged",
+  "what": "relu trained with lr = 1e30",
+  "expected": "objective exactly 0.0, diverged True",
+  "observed": "objective 0.0, diverged True, epochs 1",
+  "result": "PASS"
+ },
+ {
+  "name": "final_diverged",
+  "what": "the final fit when the tuner's choice is a configuration that diverged during tuning",
+  "expected": "it stops with a message that names the diverged choice; no traceback and no output folder",
+  "observed": "'final ga: the chosen configuration (B=64, relu) diverged during tuning; there is no model to fit'; output folder written: False",
+  "result": "PASS"
+ },
+ {
+  "name": "convergence_rule",
+  "what": "where training stops and where the objective is read (B = 64, relu, trained to convergence)",
+  "expected": "training ends exactly 85 epochs (the first whole number of epochs that holds 10,000 updates) after the epoch of the lowest validation loss, and the objective is the validation macro-F1 of that epoch",
+  "observed": "lowest validation loss at epoch 137 of 222 (wait 85 epochs); evaluate: best epoch 137, epochs 222, objective 0.9677; F1 at the lowest-loss epoch 0.9677, at the last epoch 0.9700",
+  "result": "PASS"
+ },
+ {
+  "name": "chromosomes",
+  "what": "all 384 chromosomes decoded; ends of the batch-size range; one worked example",
+  "expected": "all in the search space; 128 indices and 3 activations occur; 0000000 -> 16, 1111111 -> 1024; BATCH never decreases; two codes for [17, 18, 19, 21, 24]; 0010101-tanh -> k 21, B 32, tanh",
+  "observed": "384 chromosomes, 128 indices, 3 activations, ends 16 and 1024, distinct batch sizes 123, two codes for [17, 18, 19, 21, 24], example -> k 21, B 32, tanh",
+  "result": "PASS"
+ },
+ {
+  "name": "roulette_frequencies",
+  "what": "200,000 parents drawn with weights 1, 2, 3, 4",
+  "expected": "counts within 4 SD of 20000 / 40000 / 60000 / 80000",
+  "observed": "counts [20154, 39803, 60276, 79767]",
+  "result": "PASS"
+ },
+ {
+  "name": "roulette_zero_weight",
+  "what": "100,000 parents drawn with weights 0, 1, 0, 3, 0",
+  "expected": "indices 0, 2, 4 drawn exactly 0 times; index 1 within 4 SD of 25000",
+  "observed": "counts [0, 25073, 0, 74927, 0]",
+  "result": "PASS"
+ },
+ {
+  "name": "roulette_equal",
+  "what": "100,000 parents drawn with five equal weights, and with five zero weights",
+  "expected": "every count within 4 SD of 20000 (506)",
+  "observed": "equal [20075, 19792, 20034, 19892, 20207], all zero [19905, 19966, 19986, 20112, 20031]",
+  "result": "PASS"
+ },
+ {
+  "name": "roulette_wheel_end",
+  "what": "10,000 weight vectors with trailing zeros, drawn at the largest random number 1 - 2^-53; and 1,000 draws with the weights [5e-324, 0]",
+  "expected": "the last positive-weight individual every time",
+  "observed": "0 wrong draws of 10000; indices drawn for the tiny weight: [0]",
+  "result": "PASS"
+ },
+ {
+  "name": "roulette_invalid",
+  "what": "weights containing NaN, a negative value or infinity, and weights whose sum overflows",
+  "expected": "ValueError four times",
+  "observed": "4 of 4 raised ValueError",
+  "result": "PASS"
+ },
+ {
+  "name": "roulette_close_fitness",
+  "what": "fitness 0.95, 0.96, 0.97, 0.98 with shifted and with raw weights",
+  "expected": "shifted: shares 0, 1/6, 1/3, 1/2 (first exactly 0); raw: every share within [0.246, 0.254]",
+  "observed": "shifted [0.0, 0.1652, 0.3341, 0.5007], raw [0.2464, 0.2492, 0.2507, 0.2536]",
+  "result": "PASS"
+ },
+ {
+  "name": "crossover_form",
+  "what": "70,000 crossovers of 0000000-relu with 1111111-tanh",
+  "expected": "child 1 = a[:cut] + b[cut:], child 2 the complement; cut in 1..7, each count within 4 SD of 10000 (370)",
+  "observed": "form correct: True; cut counts {1: 10046, 2: 10067, 3: 9993, 4: 9968, 5: 9848, 6: 10009, 7: 10069}",
+  "result": "PASS"
+ },
+ {
+  "name": "crossover_conserves",
+  "what": "10,000 random parent pairs",
+  "expected": "at every position the children hold the parents' genes",
+  "observed": "conserved: True",
+  "result": "PASS"
+ },
+ {
+  "name": "crossover_identical",
+  "what": "1,000 chromosomes crossed with themselves",
+  "expected": "both children equal the parent",
+  "observed": "all equal: True",
+  "result": "PASS"
+ },
+ {
+  "name": "mutation_rate",
+  "what": "300,000 chromosomes mutated with pm = 1/8; pm = 0; pm = 1",
+  "expected": "bit flips within 4 SD of 262500 (1917); changed activation genes within 4 SD of 37500 (725), each other value half of them; pm = 0 changes nothing; pm = 1 changes every gene",
+  "observed": "bit flips 261748, changed activation genes 37459 (to relu 18741, to tanh 18718), pm=0 unchanged: True, pm=1 all changed: True",
+  "result": "PASS"
+ },
+ {
+  "name": "age_oldest_best",
+  "what": "the 6 oldest of 12 individuals are the 6 fittest; one generation with 6 children",
+  "expected": "generation 1 = ids 6..17: none of ids 0-5 remains, although they were the best",
+  "observed": "generation 1 ids [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]; highest fitness fell from 1.00 to 0.94",
+  "result": "PASS"
+ },
+ {
+  "name": "age_lifespan",
+  "what": "N = 12, 6 children per generation, 12 generations",
+  "expected": "population 12 in all 13 generations; ids 0-5 live 1 generation, ids 6-11 and children of generations 1-11 live 2, children of generation 12 live 1; ages never above 1",
+  "observed": "population sizes [12] over 13 generations; lifespans {1: 12, 2: 72}; max age 1",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_parameters",
+  "what": "nine invalid parameter values (three of them not whole numbers); zero generations; an odd number of children",
+  "expected": "nine ValueErrors naming the parameter with 0 objective calls; 12 rows and the best of the initial population; 5 new individuals per generation and exactly 72 objective calls",
+  "observed": "9 of 9 named errors, 0 objective calls; zero generations: 12 rows, result is the initial best: True; odd: new per generation [5], 72 calls",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_selection_only",
+  "what": "crossover and mutation off, 30 generations",
+  "expected": "every chromosome is in the initial population; the number of distinct chromosomes never rises",
+  "observed": "new chromosomes: 0; distinct per generation [12, 8, 6, 6, 4, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_no_mutation",
+  "what": "mutation off, crossover always, 30 generations, 20 seeds",
+  "expected": "a gene on which the whole population agrees keeps that value in every later generation",
+  "observed": "160 genes became fixed, 0 of them changed afterwards",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_shift_excludes_worst",
+  "what": "children whose parent had the lowest fitness of its generation, 20 seeds",
+  "expected": "0 with shifted weights; at least 1 with raw weights",
+  "observed": "shifted 0, raw 182 (of 1440 children each)",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_flat_fitness",
+  "what": "constant objective, default settings, 200 seeds: gene frequencies in the last generation",
+  "expected": "share of 1-bits at each position within 4 SE of 0.5; each activation within 4 SE of 1/3",
+  "observed": "1-bit shares [0.48, 0.497, 0.504, 0.531, 0.516, 0.517, 0.502] (z [-1.27, -0.21, 0.23, 1.94, 1.06, 0.96, 0.1]); activation shares [0.353, 0.336, 0.311] (z [1.17, 0.15, -1.33])",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_all_zero",
+  "what": "an objective that is always 0, as if every training had diverged",
+  "expected": "the run completes; the result is an individual of the last generation with fitness 0",
+  "observed": "156 rows; result generation 12, fitness 0.0",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_known_optimum",
+  "what": "objective with its only maximum (1.0) at k = 40 with tanh; default settings, 100 seeds",
+  "expected": "result >= 0.98 in at least 80 seeds",
+  "observed": "88 of 100 seeds; mean result 0.9925, worst 0.9276",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_deterministic",
+  "what": "the same seed twice, and another seed",
+  "expected": "identical records; a different record",
+  "observed": "same seed identical: True; other seed differs: True",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_mapping",
+  "what": "100,000 uniform values of log2(B) in [4, 10] mapped to the search space",
+  "expected": "all 128 indices reached; k never decreases; every draw goes to the nearest code (distance at most half a step, 0.0236); 4 -> 16, 5 -> 32, 10 -> 1024; 3.9 and 10.1 clipped to 16 and 1024",
+  "observed": "128 indices, monotone: True, largest distance 0.0236, batch sizes for (4, 5, 10, 3.9, 10.1): [16, 32, 1024, 16, 1024]",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_categories",
+  "what": "the activation values the package passes to the objective in a 6 + 10 run",
+  "expected": "every one a str among relu, sigmoid, tanh",
+  "observed": "types ['str'], values ['relu', 'sigmoid', 'tanh']",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_progress",
+  "what": "saved progress output of the 6 + 10 run against the reported result",
+  "expected": "16 evaluation rows, no escape character, the largest printed target is the result's target cut to 7 decimals, the result is the first row with the highest target, and the repeat flags equal a recount",
+  "observed": "16 rows, escape characters: 0, largest printed target 1.0, result target 1.000000, result (k 40, tanh) = first best row (k 40, tanh); repeats flagged 2, recounted 2",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_exact_repeat",
+  "what": "the first point probed twice more on the optimizer that bo() returns, then 2 more iterations",
+  "expected": "no error; 2 more points registered; 9 objective calls in total",
+  "observed": "registered 2 more, 9 objective calls",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_constant",
+  "what": "an objective that is always 0, 6 + 6 evaluations",
+  "expected": "the run completes with result target 0",
+  "observed": "12 evaluations, result target 0.0",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_deterministic",
+  "what": "the same seed twice, and another seed",
+  "expected": "the same sequence of evaluated configurations; a different sequence",
+  "observed": "same seed identical: True; other seed differs: True",
+  "result": "PASS"
+ },
+ {
+  "name": "guards",
+  "what": "BO with 0 initial points and with -1 iterations; the table for index -1 and 128; a GA and a BO run whose output folder would be results/ itself (where the store is)",
+  "expected": "six ValueErrors, 0 objective calls, and the store file untouched",
+  "observed": "6 of 6 raised ValueError, 0 objective calls, store untouched: True",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_known_interior",
+  "what": "objective with its only maximum (1.0) at k = 40 with tanh; 6 + 24 evaluations, 12 seeds",
+  "expected": "every run completes 30 evaluations; best >= 0.99 in at least 10 seeds; the repeat flags equal a recount",
+  "observed": "12 of 12 seeds; best values [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]; evaluations [30]; repeated configurations per run [16, 17, 17, 16, 17, 16, 15, 17, 16, 15, 17, 16]; flags equal the recount in 12 of 12 runs",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_known_boundary",
+  "what": "objective with its only maximum (1.0) at the boundary k = 0 with tanh; 6 + 24 evaluations, 12 seeds",
+  "expected": "every run completes 30 evaluations; best >= 0.99 in at least 10 seeds; the repeat flags equal a recount",
+  "observed": "12 of 12 seeds; best values [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]; evaluations [30]; repeated configurations per run [18, 19, 18, 20, 19, 18, 18, 20, 18, 18, 18, 19]; flags equal the recount in 12 of 12 runs",
+  "result": "PASS"
+ },
+ {
+  "name": "test_isolation",
+  "what": "both tuners and the final fit in a data folder that holds only the training files",
+  "expected": "both tuners finish and report a choice; only the final evaluation reports that the test data is missing",
+  "observed": "GA chose (B 33, relu), BO chose (B 118, relu), final test_f1: 'test data missing'",
+  "result": "PASS"
+ }
+]

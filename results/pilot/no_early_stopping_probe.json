@@ -1,0 +1,89 @@
+{
+ "note": "Six configurations that the first convergence rule (patience of 10 epochs) stopped early, trained again on seed 0 without early stopping: automl.train(x[train], y[train], B, act, 0, 0.1, epochs, val=(x[val], y[val]), patience=10**9). Summary of the recorded validation-loss and validation-F1 curves. This is the evidence for counting patience in SGD updates.",
+ "runs": [
+  {
+   "B": 841,
+   "act": "relu",
+   "epochs_trained": 2500,
+   "updates_per_epoch": 10,
+   "ten_epoch_rule_best_epoch": 410,
+   "ten_epoch_rule_stops_at_epoch": 420,
+   "ten_epoch_rule_val_f1": 0.949,
+   "lowest_val_loss_epoch": 1688,
+   "val_f1_at_lowest_loss": 0.9645,
+   "longest_wait_between_new_lows_epochs": 424,
+   "longest_wait_updates": 4240,
+   "waits_of_10_epochs_or_more": 28
+  },
+  {
+   "B": 691,
+   "act": "sigmoid",
+   "epochs_trained": 6000,
+   "updates_per_epoch": 12,
+   "ten_epoch_rule_best_epoch": 687,
+   "ten_epoch_rule_stops_at_epoch": 697,
+   "ten_epoch_rule_val_f1": 0.9065,
+   "lowest_val_loss_epoch": 5961,
+   "val_f1_at_lowest_loss": 0.9651,
+   "longest_wait_between_new_lows_epochs": 132,
+   "longest_wait_updates": 1584,
+   "waits_of_10_epochs_or_more": 153
+  },
+  {
+   "B": 814,
+   "act": "sigmoid",
+   "epochs_trained": 6000,
+   "updates_per_epoch": 10,
+   "ten_epoch_rule_best_epoch": 2113,
+   "ten_epoch_rule_stops_at_epoch": 2123,
+   "ten_epoch_rule_val_f1": 0.9425,
+   "lowest_val_loss_epoch": 5978,
+   "val_f1_at_lowest_loss": 0.9629,
+   "longest_wait_between_new_lows_epochs": 30,
+   "longest_wait_updates": 300,
+   "waits_of_10_epochs_or_more": 84
+  },
+  {
+   "B": 841,
+   "act": "sigmoid",
+   "epochs_trained": 6000,
+   "updates_per_epoch": 10,
+   "ten_epoch_rule_best_epoch": 832,
+   "ten_epoch_rule_stops_at_epoch": 842,
+   "ten_epoch_rule_val_f1": 0.9049,
+   "lowest_val_loss_epoch": 5987,
+   "val_f1_at_lowest_loss": 0.964,
+   "longest_wait_between_new_lows_epochs": 137,
+   "longest_wait_updates": 1370,
+   "waits_of_10_epochs_or_more": 160
+  },
+  {
+   "B": 928,
+   "act": "sigmoid",
+   "epochs_trained": 6000,
+   "updates_per_epoch": 9,
+   "ten_epoch_rule_best_epoch": 1310,
+   "ten_epoch_rule_stops_at_epoch": 1320,
+   "ten_epoch_rule_val_f1": 0.9117,
+   "lowest_val_loss_epoch": 5985,
+   "val_f1_at_lowest_loss": 0.964,
+   "longest_wait_between_new_lows_epochs": 44,
+   "longest_wait_updates": 396,
+   "waits_of_10_epochs_or_more": 104
+  },
+  {
+   "B": 691,
+   "act": "tanh",
+   "epochs_trained": 3500,
+   "updates_per_epoch": 12,
+   "ten_epoch_rule_best_epoch": 214,
+   "ten_epoch_rule_stops_at_epoch": 224,
+   "ten_epoch_rule_val_f1": 0.9067,
+   "lowest_val_loss_epoch": 2235,
+   "val_f1_at_lowest_loss": 0.9634,
+   "longest_wait_between_new_lows_epochs": 182,
+   "longest_wait_updates": 2184,
+   "waits_of_10_epochs_or_more": 37
+  }
+ ]
+}

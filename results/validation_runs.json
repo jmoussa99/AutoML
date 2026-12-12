@@ -1,0 +1,184 @@
+[
+ {
+  "name": "table_complete",
+  "what": "the exhaustive table: 369 configurations x 3 seeds, trained to convergence",
+  "expected": "1107 rows, none stopped by the epoch cap, none diverged",
+  "observed": "1107 rows, 0 capped, 0 diverged, largest best epoch 11939, 45.6 CPU-hours",
+  "result": "PASS"
+ },
+ {
+  "name": "stored_equals_fresh",
+  "what": "both tuners' choices and three other configurations trained again from scratch: [(30, 'relu'), (16, 'relu'), (22, 'tanh'), (59, 'relu'), (187, 'sigmoid')]",
+  "expected": "every fresh objective, best epoch and epoch count is bit-identical to the stored one",
+  "observed": "5 of 5 identical; fresh values [0.967775432431948, 0.9719451757151951, 0.9624788987880176, 0.9655175332352741, 0.966211448287235]",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_record",
+  "what": "the record of the deliverable GA run, generation by generation",
+  "expected": "population 12 in every generation; exactly 6 new individuals per generation; the 6 removed are the oldest of the previous generation; no age above 1; every fitness equals the table value of its configuration",
+  "observed": "13 generations, population sizes [12], new per generation [6], oldest-first replacement: True, max age 1, fitness = table value: True",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_last_vs_best",
+  "what": "the best of the last generation (the GA's answer) against the best individual of the whole run",
+  "expected": "both individuals in summary.json equal a recomputation from population.csv (first maximum of the last generation, and of all rows); expected: the best-ever configuration is no longer in the population",
+  "observed": "chosen (B 30, relu) 0.9678; best ever (B 39, relu) 0.9698 from generation 3; gap 0.0021; equal to the recomputation: True; best-ever configuration still in the last generation: False",
+  "result": "PASS"
+ },
+ {
+  "name": "ga_raw_pressure",
+  "what": "N x the best individual's selection probability, per generation, under raw and shifted weights",
+  "expected": "raw: at most 1.25 in every generation (expected about 1.01)",
+  "observed": "raw 1.0008 to 1.0041; shifted 1.59 to 2.53",
+  "result": "PASS"
+ },
+ {
+  "name": "bo_run",
+  "what": "the deliverable BO run: progress output, repeats and result",
+  "expected": "50 evaluation rows, no escape character, the largest printed target is the result cut to 7 decimals, every target equals the table value, the choice is the first row with the largest target, and the repeat flags and counts equal a recount from the rows",
+  "observed": "50 printed rows, 50 evaluations, escape characters 0, largest printed 0.9719451 vs result 0.9719452, target = table value: True, choice (B 16, relu) = first best row (B 16, relu, iteration 16); 38 distinct configurations and 12 repeats in the summary, 38 and 12 recounted",
+  "result": "PASS"
+ },
+ {
+  "name": "regret_ga",
+  "what": "the GA choice (B 30, relu) against the best seed-averaged configuration (B 16, relu, 0.9692)",
+  "expected": "regret at most 3 SE of a difference of two 3-seed means = 0.0024 (the shared seed shift of an activation cancels; the bound with independent noise would be 0.0062)",
+  "observed": "seed-averaged F1 0.9662, regret 0.0031 = 3.86 SE; rank 58 of 369 by seed mean, rank 19 by the seed-0 value it was tuned on",
+  "result": "FAIL"
+ },
+ {
+  "name": "regret_bo",
+  "what": "the BO choice (B 16, relu) against the best seed-averaged configuration (B 16, relu, 0.9692)",
+  "expected": "regret at most 3 SE of a difference of two 3-seed means = 0.0024 (the shared seed shift of an activation cancels; the bound with independent noise would be 0.0062)",
+  "observed": "seed-averaged F1 0.9692, regret 0.0000 = 0.00 SE; rank 1 of 369 by seed mean, rank 1 by the seed-0 value it was tuned on",
+  "result": "PASS"
+ },
+ {
+  "name": "noise_floor",
+  "what": "seed-to-seed SD of the objective (pooled over 369 configurations) against the spread across configurations",
+  "expected": "pooled seed SD between 0.0018 and 0.0035 (pilot: 0.0026)",
+  "observed": "seed SD 0.0025, of which shared by all configurations of an activation 0.0023 (shift per seed: {'relu': [-0.0, 0.0013, -0.0013], 'sigmoid': [0.0003, -0.0004, 0.0001], 'tanh': [0.0012, -0.0043, 0.003]}) and specific to a configuration 0.0010; SD of the 369 seed means 0.0017 (specific noise removed: 0.0016); seed means from 0.9616 to 0.9692; gap between the two choices 0.0031 = 3.86 SE of that difference",
+  "result": "PASS"
+ },
+ {
+  "name": "winners_curse",
+  "what": "the 10 configurations with the highest seed-0 value, re-scored on seeds 1 and 2",
+  "expected": "they drop by more than the average configuration of their activation does (excess drop > 0, expected 0.001 to 0.003): part of a winning value is luck",
+  "observed": "top-10 mean on seed 0 0.9692, on seeds 1-2 0.9668: raw drop +0.0024, excess over the seed shift of their activation +0.0024 = 2.50 specific SD; excess drop of the GA choice +0.0024, of the BO choice +0.0041",
+  "result": "PASS"
+ },
+ {
+  "name": "theory_epochs_vs_B",
+  "what": "Spearman correlation of the best epoch with the batch size (seed 0)",
+  "expected": ">= 0.9 inside each activation and >= 0.5 over all configurations",
+  "observed": "per activation {'relu': 0.998, 'sigmoid': 0.999, 'tanh': 0.999}, all configurations 0.854; thousands of updates to the lowest loss for B <= 32 and for B >= 256: {'relu': [14.8, 15.8], 'sigmoid': [86.3, 90.8], 'tanh': [24.8, 24.4]}",
+  "result": "PASS"
+ },
+ {
+  "name": "theory_sigmoid_slowest",
+  "what": "which activation needs the most epochs to converge, at each of the 123 batch sizes (seed 0)",
+  "expected": "sigmoid at 80% or more of the batch sizes",
+  "observed": "sigmoid at 100.0%; median best epoch {'relu': 305.0, 'sigmoid': 1677.0, 'tanh': 453.0}",
+  "result": "PASS"
+ },
+ {
+  "name": "theory_f1_vs_B",
+  "what": "Spearman correlation of the seed-averaged objective with the batch size",
+  "expected": "<= -0.2 for every activation (expected -0.4 to -0.8)",
+  "observed": "{'relu': -0.727, 'sigmoid': -0.437, 'tanh': 0.322}; the same correlation inside each seed: {'relu': [-0.59, -0.56, -0.58], 'sigmoid': [0.64, -0.82, -0.39], 'tanh': [0.57, -0.53, 0.68]}; mean F1 for B <= 32 and for B >= 256: {'relu': [0.9671, 0.9652], 'sigmoid': [0.9666, 0.9657], 'tanh': [0.9625, 0.9626]}",
+  "result": "FAIL"
+ },
+ {
+  "name": "replay_shift_vs_raw",
+  "what": "GA result over 500 seeds with shifted weights (f - min f) and with raw weights",
+  "expected": "the mean seed-0 table value of the result is higher with shifted weights by more than 2 SE",
+  "observed": "shifted 0.9685, raw 0.9677, difference +0.0008 (SE 0.00008); seed-averaged F1 of the result: shifted 0.9670, raw 0.9666",
+  "result": "PASS"
+ },
+ {
+  "name": "replay_age_cost",
+  "what": "GA over 500 seeds: the best individual of the whole run against the best of the last generation",
+  "expected": "strictly better in at least 10% of seeds (expected above 50%)",
+  "observed": "best-ever is strictly better in 65.0% of seeds; mean loss 0.0010 = 0.40 sigma",
+  "result": "PASS"
+ },
+ {
+  "name": "replay_ga_vs_random",
+  "what": "GA against random search at the same number of distinct trainings (500 seeds each)",
+  "expected": "predicted direction: the GA's result has a larger regret than random search's best-so-far",
+  "observed": "GA runs train 56.0 distinct configurations on average; regret of the GA result 0.0034, of the GA best-ever 0.0024, of random search at the same count 0.0026",
+  "result": "PASS"
+ },
+ {
+  "name": "replay_bo_vs_random",
+  "what": "BO (20 seeds) against random search (500 seeds) after at most 25 distinct trainings (a BO run that trained fewer in its 50 evaluations keeps its final value)",
+  "expected": "BO's mean regret is not larger than random search's (low confidence)",
+  "observed": "BO with the run's alpha = 1e-06: 0.0012 (SE 0.0003; 43.4 distinct trainings per run), random search 0.0035 (SE 0.0001); BO with alpha = 1: 0.0007 (17.6 distinct trainings per run)",
+  "result": "PASS"
+ },
+ {
+  "name": "replay_bo_boundary",
+  "what": "the same comparison with the table maximum (16, 'relu'), which lies on the edge of the range, replaced by the table median",
+  "expected": "BO's mean regret after at most 25 distinct trainings is not smaller than random search's by more than 2 SE (medium confidence)",
+  "observed": "BO 0.0009, random search 0.0017, difference -0.0008 (SE 0.0002); with the maximum in place the difference is -0.0023 (SE 0.0003)",
+  "result": "FAIL"
+ },
+ {
+  "name": "replay_alpha",
+  "what": "BO over 20 seeds with the measured noise term and with the package default 1e-6",
+  "expected": "final regret with the measured term not larger than with the default by more than 1 SE; at least as many repeats",
+  "observed": "final regret: measured (1.0) 0.0007, default 0.0005 (SE of the difference 0.0004); repeated configurations per run: measured 32.4, default 6.6; seed-averaged F1 of the choice: measured 0.9687, default 0.9689 (random search with 50 trainings: 0.9675)",
+  "result": "PASS"
+ },
+ {
+  "name": "control_shuffled",
+  "what": "training labels randomly permuted, validation labels true (B = 64, relu)",
+  "expected": "objective at most 0.121 = chance (0.1) + 3 SE at 1,903 samples",
+  "observed": "objective 0.0239 at best epoch 2 of 87; final training F1 on the permuted labels 0.4346",
+  "result": "PASS"
+ },
+ {
+  "name": "control_untrained",
+  "what": "validation macro-F1 of the three models before any training step",
+  "expected": "at most 0.121",
+  "observed": "{'relu': 0.0409, 'sigmoid': 0.0168, 'tanh': 0.0564}",
+  "result": "PASS"
+ },
+ {
+  "name": "budget_sensitivity",
+  "what": "patience 20,000 updates and cap 60,000 epochs instead of 10,000 and 30,000, on 17 batch sizes x 3 activations (seed 0)",
+  "expected": "mean change of the objective between 0 and one seed SD (0.0025); no run reaches the cap; correlation reported",
+  "observed": "mean change +0.0000 (SD 0.0000, largest 0.0000); best epoch moved later in 0% of runs; 0 capped; Spearman with the standard objective 1.00",
+  "result": "PASS"
+ },
+ {
+  "name": "surrogate_coverage",
+  "what": "the final Gaussian process of the BO run against every value of the seed-0 table",
+  "expected": "at least 80% of the table values within mean +- 1.96 predictive SD (a calibrated model gives about 95%)",
+  "observed": "96.4% within the predictive band, 96.4% within the band of the mean alone. A process that has learned nothing also covers about 95%, so this row cannot show a bad fit; surrogate_skill can",
+  "result": "PASS"
+ },
+ {
+  "name": "surrogate_skill",
+  "what": "the surrogate mean against the seed-averaged table, compared with the best constant",
+  "expected": "RMSE below that of a constant (known to fail before this row was written: see the working log)",
+  "observed": "alpha = 1e-06: RMSE 0.0028 against 0.0018 for a constant; fitted length scale 0.0148 in log2(B), where one grid step is 0.0472; the mean is within 0.0002 of its median on 90% of the grid. The same 50 evaluations fitted with alpha = 1: RMSE 0.0016, length scale 1.99, flat on 34%",
+  "result": "FAIL"
+ },
+ {
+  "name": "final_ga",
+  "what": "test macro-F1 of the final model of the GA choice (B 30, relu, 57 epochs)",
+  "expected": "above 0.121, and within 3 SE (0.0155) of the seed-averaged validation value; the model is the tuner's current choice, fitted on all 9,517 samples for its stored best epoch",
+  "observed": "test 0.9710 (3 seeds: 0.9724 +- 0.0037; without the 5 copies of training images 0.9709); validation 0.9662; difference +0.0048; choice, 9517 samples and 57 epochs as stored: True",
+  "result": "PASS"
+ },
+ {
+  "name": "final_bo",
+  "what": "test macro-F1 of the final model of the BO choice (B 16, relu, 32 epochs)",
+  "expected": "above 0.121, and within 3 SE (0.0157) of the seed-averaged validation value; the model is the tuner's current choice, fitted on all 9,517 samples for its stored best epoch",
+  "observed": "test 0.9705 (3 seeds: 0.9717 +- 0.0011; without the 5 copies of training images 0.9704); validation 0.9692; difference +0.0013; choice, 9517 samples and 32 epochs as stored: True",
+  "result": "PASS"
+ }
+]

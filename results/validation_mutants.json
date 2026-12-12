@@ -1,0 +1,128 @@
+[
+ {
+  "name": "mutant: white-background images are not inverted",
+  "what": "`load` with `x = 1 - x` changed to `x = x`",
+  "expected": "FAIL in ['data_polarity']",
+  "observed": "1 of 3 rows FAIL: ['data_polarity']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: validation samples leak into the training part",
+  "what": "`split` with `perm[n // 5:], perm[:n // 5]` changed to `perm, perm[:n // 5]`",
+  "expected": "FAIL in ['split']",
+  "observed": "2 of 3 rows FAIL: ['data_duplicates', 'split']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: macro-F1 replaced by accuracy",
+  "what": "`macro_f1` with `return float(torch.where(` changed to `return float((y == p).double().mean()) if True else float(torch.where(`",
+  "expected": "FAIL in ['f1_not_accuracy', 'f1_constant']",
+  "observed": "5 of 14 rows FAIL: ['determinism', 'f1_absent_class', 'f1_constant', 'f1_not_accuracy', 'f1_reference']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: SGD with momentum 0.9",
+  "what": "`train` with `torch.optim.SGD(model.parameters(), lr=lr)` changed to `torch.optim.SGD(model.parameters(), lr=lr, momentum=0.9)`",
+  "expected": "FAIL in ['sgd_step']",
+  "observed": "2 of 14 rows FAIL: ['determinism', 'sgd_step']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: the last partial batch is dropped",
+  "what": "`train` with `for i in range(0, len(x), B):` changed to `for i in range(0, len(x) - B + 1, B):`",
+  "expected": "FAIL in ['batch_of_one', 'batch_larger_than_data']",
+  "observed": "4 of 14 rows FAIL: ['batch_larger_than_data', 'batch_of_one', 'determinism', 'sgd_step']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: patience off by one",
+  "what": "`train` with `elif epoch - best_epoch >= wait:` changed to `elif epoch - best_epoch > wait:`",
+  "expected": "FAIL in ['convergence_rule']",
+  "observed": "1 of 14 rows FAIL: ['convergence_rule']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: objective read at the last epoch, not the best",
+  "what": "`evaluate` with `r[\"hist\"][r[\"best_epoch\"] - 1][\"val_f1\"]` changed to `r[\"hist\"][-1][\"val_f1\"]`",
+  "expected": "FAIL in ['convergence_rule']",
+  "observed": "1 of 14 rows FAIL: ['convergence_rule']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: chromosome bits read lowest first",
+  "what": "`decode` with `map(str, chrom[:7])` changed to `map(str, chrom[6::-1])`",
+  "expected": "FAIL in ['chromosomes']",
+  "observed": "1 of 21 rows FAIL: ['chromosomes']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: roulette draws uniformly, ignoring the weights",
+  "what": "`roulette` with `return np.minimum(np.searchsorted(cum, rng.random(n) * cum[-1], side=\"right\"), np.flatnonzero(w)[-1])` changed to `return np.searchsorted(np.arange(1.0, len(w) + 1), rng.random(n) * len(w), side=\"right\")`",
+  "expected": "FAIL in ['roulette_frequencies', 'roulette_zero_weight']",
+  "observed": "6 of 21 rows FAIL: ['ga_known_optimum', 'ga_shift_excludes_worst', 'roulette_close_fitness', 'roulette_frequencies', 'roulette_wheel_end', 'roulette_zero_weight']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: roulette without the limit at the end of the wheel",
+  "what": "`roulette` with `return np.minimum(np.searchsorted(cum, rng.random(n) * cum[-1], side=\"right\"), np.flatnonzero(w)[-1])` changed to `return np.searchsorted(cum, rng.random(n) * cum[-1], side=\"right\")`",
+  "expected": "FAIL in ['roulette_wheel_end']",
+  "observed": "1 of 21 rows FAIL: ['roulette_wheel_end']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: crossover cut drawn from 0..8",
+  "what": "`crossover` with `rng.integers(1, len(a))` changed to `rng.integers(0, len(a) + 1)`",
+  "expected": "FAIL in ['crossover_form']",
+  "observed": "1 of 21 rows FAIL: ['crossover_form']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: the activation gene always mutates to the next value",
+  "what": "`mutate` with `(c[7] + int(rng.integers(1, 3))) % 3` changed to `(c[7] + 1) % 3`",
+  "expected": "FAIL in ['mutation_rate']",
+  "observed": "1 of 21 rows FAIL: ['mutation_rate']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: roulette weights never shifted",
+  "what": "`ga` with `w = fit - fit.min() if shift else fit` changed to `w = fit`",
+  "expected": "FAIL in ['ga_shift_excludes_worst']",
+  "observed": "2 of 21 rows FAIL: ['ga_known_optimum', 'ga_shift_excludes_worst']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: replacement by fitness instead of by age",
+  "what": "`ga` with `pop = pop[n_children:] + children` changed to `pop = sorted(pop, key=lambda ind: ind['fitness'])[n_children:] + children`",
+  "expected": "FAIL in ['age_oldest_best']",
+  "observed": "2 of 21 rows FAIL: ['age_lifespan', 'age_oldest_best']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: suggestions mapped with floor instead of nearest",
+  "what": "`to_k` with `+ 0.5)` changed to `)`",
+  "expected": "FAIL in ['bo_mapping']",
+  "observed": "1 of 7 rows FAIL: ['bo_mapping']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: exact repeats not registered",
+  "what": "`optimizer` with `allow_duplicate_points=True` changed to `allow_duplicate_points=False`",
+  "expected": "FAIL in ['bo_exact_repeat']",
+  "observed": "1 of 7 rows FAIL: ['bo_exact_repeat']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: repeat flag never set",
+  "what": "`bo` with `repeat=(BATCH[k], act) in seen` changed to `repeat=False`",
+  "expected": "FAIL in ['bo_progress']",
+  "observed": "1 of 7 rows FAIL: ['bo_progress']",
+  "result": "PASS"
+ },
+ {
+  "name": "mutant: color codes left in the progress output",
+  "what": "`bo` with `return opt, re.sub(r\"\\x1b\\[[0-9;]*m\", \"\", buf.getvalue()), rows` changed to `return opt, buf.getvalue(), rows`",
+  "expected": "FAIL in ['bo_progress']",
+  "observed": "1 of 7 rows FAIL: ['bo_progress']",
+  "result": "PASS"
+ }
+]

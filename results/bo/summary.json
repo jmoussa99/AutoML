@@ -1,0 +1,26 @@
+{
+ "settings": {
+  "init_points": 6,
+  "n_iter": 44,
+  "alpha": 1e-06,
+  "seed": 0
+ },
+ "train": {
+  "lr": 0.1,
+  "patience": 10000,
+  "max_epochs": 30000,
+  "seed": 0
+ },
+ "chosen": {
+  "k": 0,
+  "B": 16,
+  "act": "relu",
+  "target": 0.9719451757151951,
+  "log2_B": 4.0
+ },
+ "evaluations": 50,
+ "distinct_configurations": 38,
+ "repeats": 12,
+ "trainings": 0,
+ "seconds": 4.1
+}
