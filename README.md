@@ -7,6 +7,8 @@ MLDS Assignment 4. Two tuners choose the mini-batch size B ∈ [16, 1024] and th
 
 `automl.py` holds the data, model, training, tuning objective, both tuners, the final fit and the command line. `validate.py` holds the edge-case checks, the validation experiments and the non-standard plots.
 
+The report is `report/report.pdf` (7 pages; source `report/report.md`, built with `report/build_pdf.py`). `report/working_log.md` is the working log: every expectation written before its check ran, and the longer analysis that the report leaves out.
+
 ## Results at a glance
 
 | | Genetic Algorithm | Bayesian Optimization |
@@ -65,7 +67,7 @@ All commands run from the repository root. The settings are three dicts at the t
 
 The tuners do not need the table: from an empty store they train each new configuration on demand, one at a time. The table was built first here only because the validation needs it anyway. Useful flags: `ga --seed 1 --out ga_seed1`, `ga --raw` (roulette on the raw fitness), `bo --alpha 1.0 --out bo_measured_noise`, `table --k 0 64 127 --seeds 0 1 2` (the pilot).
 
-**Evidence kept from earlier convergence rules (`results/pilot/`).** These three files are not produced by the commands above; they record why the objective is defined as it is, and the report quotes them.
+**Evidence kept from earlier convergence rules (`results/pilot/`).** These three files are not produced by the commands above; they record why the objective is defined as it is; the report and the working log quote them.
 
 - `evals_pilot.csv`: the pilot with an epoch cap of 200 (17 of 27 runs stopped at the cap) and of 5,000.
 - `evals_epoch_patience.csv`: the complete seed-0 table under a patience of 10 *epochs*. Ten of its values are below 0.95, all at large batch sizes, because those runs stopped too early.
